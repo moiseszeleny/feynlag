@@ -22,6 +22,11 @@ class Vacuum:
     def __init__(self, scalars):
         self.scalars = [s for s in scalars
                         if getattr(s, "vev_expansions", None)]
+        #: scalars with no registered VEV: they sit at zero in the vacuum
+        #: (an inert doublet, a Z2-odd singlet), so ``zero_fluctuations``
+        #: sets all their components to zero too
+        self.unbroken = [s for s in scalars
+                         if not getattr(s, "vev_expansions", None)]
         if not self.scalars:
             raise ValueError("no scalar field has registered VEVs; call "
                              "Scalar.expand_vev first")
@@ -68,10 +73,11 @@ class Vacuum:
         """Set all fluctuations to zero in an **already-shifted** ``expr``.
 
         Also sets any remaining non-VEV'd scalar components (e.g. charged
-        components) to zero — they have no VEV by charge conservation.
+        components) to zero — they have no VEV by charge conservation —
+        and every component of a scalar with no registered VEV at all.
         """
         zero_fluct = {f: 0 for f in self.fluctuations}
-        for s in self.scalars:
+        for s in self.scalars + self.unbroken:
             for comp in s.components:
                 if comp not in s.vev_expansions:
                     zero_fluct[comp] = 0
