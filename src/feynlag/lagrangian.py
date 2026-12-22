@@ -382,6 +382,21 @@ class Model:
         """Drop cached pipeline results after a state mutation."""
         self._cache.clear()
 
+    def _vev_state(self):
+        """The VEV registrations of every scalar, to detect a later
+        ``Scalar.expand_vev`` (which mutates the field, not the model)."""
+        return tuple((id(s), tuple(s.vev_expansions.items()))
+                     for s in self.scalars)
+
+    def _sync_vev_state(self):
+        """Drop every cached result if a VEV was registered since they
+        were computed; the vacuum, tadpoles and shifted Lagrangian all
+        depend on it."""
+        state = self._vev_state()
+        if self._cache.get("_vev_state") != state:
+            self._cache.clear()
+            self._cache["_vev_state"] = state
+
     # ------------------------------------------------------------------ EWSB
 
     @property
@@ -395,12 +410,14 @@ class Model:
 
     @property
     def vacuum(self):
+        self._sync_vev_state()
         if "vacuum" not in self._cache:
             self._cache["vacuum"] = Vacuum(self.scalars)
         return self._cache["vacuum"]
 
     def tadpoles(self):
         """Tadpole conditions ``{vev: ∂V/∂vev |_vacuum}``."""
+        self._sync_vev_state()
         if "tadpoles" not in self._cache:
             self._cache["tadpoles"] = extract_tadpoles(self.potential,
                                                        self.vacuum)
@@ -480,6 +497,7 @@ class Model:
         """The Lagrangian in the physical basis: vacuum-shifted, tadpole
         solutions substituted, all registered rotations applied, expanded."""
         key = ("physical_lagrangian", sector)
+        self._sync_vev_state()
         if key not in self._cache:
             L = (self.lagrangian.total if sector is None
                  else self.lagrangian.sector(sector))

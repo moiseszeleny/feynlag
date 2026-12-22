@@ -6,6 +6,18 @@ All notable changes to feynlag are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- A scalar with no registered VEV (an inert doublet, a Z2-odd singlet) was
+  not set to zero at the vacuum, so it stayed in `tadpoles()`,
+  `solve_tadpoles()` and `mass_matrix()` with no error: SM + singlet gave
+  `mu2 = (lam v² + lamHS S²)/2`. `Vacuum` now zeroes every component of such
+  a scalar (`Vacuum.unbroken`); `Vacuum.scalars` and `fluctuations` are
+  unchanged.
+- A VEV registered with `Scalar.expand_vev` after the model's vacuum was
+  first built was ignored, because the vacuum, tadpoles and physical
+  Lagrangian stayed cached. `Model` now clears its cache when the VEV
+  registrations of its scalars change.
+
 ## [0.5.2] — 2026-11-21
 
 A bug-fix release for five gaps feynlag-models found while moving to the
