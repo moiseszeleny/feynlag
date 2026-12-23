@@ -1,0 +1,29 @@
+# HEPmate Example 2 (sec. 4.2 of arXiv:2612.31523): a vector-like charged
+# lepton pair E ~ (1,1,-1), Ec ~ (1,1,+1) mixing with the leptons through
+# y_E Ec (L H*). One generation, so y_E is a number here, not (0, 0.5, 0).
+name: Vector-like lepton
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y, type: U1}
+fields:
+  - {name: Q,  spin: 1/2, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6}}
+  - {name: uc, spin: 1/2, rep: {SU3c: "3bar"},         charge: {U1Y: -2/3}}
+  - {name: dc, spin: 1/2, rep: {SU3c: "3bar"},         charge: {U1Y: 1/3}}
+  - {name: L,  spin: 1/2, rep: {SU2L: "2"},            charge: {U1Y: -1/2}}
+  - {name: ec, spin: 1/2,                              charge: {U1Y: 1}}
+  - {name: E,  spin: 1/2,                              charge: {U1Y: -1}}
+  - {name: Ec, spin: 1/2,                              charge: {U1Y: 1}}
+  - {name: H,  spin: 0,   rep: {SU2L: "2"},            charge: {U1Y: 1/2}}
+lagrangian:
+  - {coupling: mu_H2,   fields: ["H*", "H"],            factor: "-1"}
+  - {coupling: lambda1, fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: Y_u,     fields: ["uc", "Q", "H"],       factor: "-1"}
+  - {coupling: Y_d,     fields: ["dc", "Q", "H*"],      factor: "-1"}
+  - {coupling: Y_e,     fields: ["ec", "L", "H*"],      factor: "-1"}
+  - {coupling: M_E,     fields: ["Ec", "E"],            factor: "1"}
+  - {coupling: y_E,     fields: ["Ec", "L", "H*"],      factor: "-1"}
+parameters:
+  lambda1: 0.26
+  M_E: 1000.0
+  y_E: 0.5
