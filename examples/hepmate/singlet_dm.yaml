@@ -1,0 +1,32 @@
+# HEPmate Example 1 (fig. 2 of arXiv:2612.31523), with the SM fermions of
+# table 1 filled in (one generation). Shortened fields ("...") of the paper
+# are completed by hand; SARAH names omitted.
+name: Scalar singlet dark matter
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y, type: U1}
+global:
+  - {name: Z2, kind: Z, n: 2}
+fields:
+  - {name: Q,  spin: 1/2, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6}}
+  - {name: uc, spin: 1/2, rep: {SU3c: "3bar"},         charge: {U1Y: -2/3}}
+  - {name: dc, spin: 1/2, rep: {SU3c: "3bar"},         charge: {U1Y: 1/3}}
+  - {name: L,  spin: 1/2, rep: {SU2L: "2"},            charge: {U1Y: -1/2}}
+  - {name: ec, spin: 1/2,                              charge: {U1Y: 1}}
+  - {name: H,  spin: 0,   rep: {SU2L: "2"},            charge: {U1Y: 1/2}}
+  - {name: S,  spin: 0,   real: true, charge: {U1Y: 0}, global: {Z2: 1}}
+lagrangian:   # L = -(sum of terms x factor)
+  - {coupling: mu_H2,     fields: ["H*", "H"],             factor: "-1"}
+  - {coupling: mu_S2,     fields: ["S", "S"],              factor: "1/2"}
+  - {coupling: lambda1,   fields: ["H*", "H", "H*", "H"],  factor: "1/2"}
+  - {coupling: lambda_HS, fields: ["H*", "H", "S", "S"],   factor: "1/2"}
+  - {coupling: lambda_S,  fields: ["S", "S", "S", "S"],    factor: "1/4"}
+  - {coupling: Y_u,       fields: ["uc", "Q", "H"],        factor: "-1"}
+  - {coupling: Y_d,       fields: ["dc", "Q", "H*"],       factor: "-1"}
+  - {coupling: Y_e,       fields: ["ec", "L", "H*"],       factor: "-1"}
+parameters:
+  lambda1: 0.2536241400158873
+  lambda_HS: 0.3
+  lambda_S: 0.1
+  mu_S2: 985726.8468711023
