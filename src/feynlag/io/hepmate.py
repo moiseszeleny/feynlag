@@ -29,12 +29,40 @@ from __future__ import annotations
 
 import re
 import sys
+import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 
 import sympy as sp
 import yaml
 import feynlag as fl
+
+# --------------------------------------------------------------------------
+# conventions
+
+# Relative sign of HEPmate's SU(2) product (Q.H) against SARAH's q.H, applied
+# to every Yukawa coefficient. SARAH 4.15 SM.m has
+#   LagHC = -(Yd conj[H].d.q + Ye conj[H].e.l + Yu u.q.H), AddHC -> True,
+# which gives m_u = +v Yu/sqrt2 and an h-ubar-u coupling -Yu/sqrt2. HEPmate's
+# fig. 2 writes L = -(Y_u * uc Q H * (-1)) but the paper does not define its
+# SU(2) product, so "same as SARAH" (+1) is an assumption.
+# TODO: confirm against the LagHC line of the SARAH model that `hepmate`
+# generates for Example 1, or against HEPmate's docs/model-format.md.
+HEPMATE_SU2_PRODUCT_SIGN = 1
+
+# Keys under which a field may carry its SARAH name (`conj[uR]`). The paper
+# does not name the key; take the real one from HEPmate's docs/model-format.md.
+SARAH_NAME_KEYS = ("sarah", "sarah_name")
+
+_CONJ_NAME = re.compile(r"^\s*conj\[\s*(\w+)\s*\]\s*$")
+
+
+def _sarah_name(f_spec):
+    for k in SARAH_NAME_KEYS:
+        if k in f_spec:
+            return str(f_spec[k])
+    return None
+
 
 # --------------------------------------------------------------------------
 # helpers
@@ -138,6 +166,28 @@ def _rename_flipped(name):
     return new if new != name else name + "R"
 
 
+def _flip_decision(f_spec, gauge, flip):
+    """(flip?, name of the right-handed field if known).
+
+    Order: explicit `flip=` override; the SARAH name (`conj[X]` -> flip, field
+    X); the `...c` name rule, as a fallback that warns."""
+    sarah = _sarah_name(f_spec)
+    m = _CONJ_NAME.match(sarah) if sarah else None
+    if flip is not None:
+        return bool(flip(f_spec, gauge)), (m.group(1) if m else None)
+    if m:
+        return True, m.group(1)
+    if sarah is not None:
+        return False, None
+    if _default_flip(f_spec, gauge):
+        warnings.warn(
+            f"{f_spec['name']}: no SARAH name; flipping to a right-handed field "
+            f"because the name ends in 'c'. Give the field its SARAH name "
+            f"(e.g. conj[...]) or pass flip=.", stacklevel=3)
+        return True, None
+    return False, None
+
+
 def _build_fields(spec, gauge, discrete, flip):
     out, flipped = {}, set()
     for f_spec in spec["fields"]:
@@ -151,9 +201,9 @@ def _build_fields(spec, gauge, discrete, flip):
                             real=bool(f_spec.get("real", False)),
                             component_names=comps)
         elif spin in (0.5, "1/2"):
-            do_flip = flip(f_spec, gauge)
+            do_flip, rname = _flip_decision(f_spec, gauge, flip)
             if do_flip:
-                fld = fl.Fermion(_rename_flipped(name),
+                fld = fl.Fermion(rname or _rename_flipped(name),
                                  reps=_reps(f_spec, gauge, conjugate=True),
                                  chirality="R", nflavors=gens)
                 flipped.add(name)
@@ -234,7 +284,7 @@ def _bosons(g):
 # main entry
 
 
-def convert(path_or_dict, flip=_default_flip, name=None) -> Conversion:
+def convert(path_or_dict, flip=None, name=None) -> Conversion:
     spec = path_or_dict if isinstance(path_or_dict, dict) else \
         yaml.safe_load(open(path_or_dict))
     gauge, discrete = _build_groups(spec)
@@ -289,6 +339,8 @@ def convert(path_or_dict, flip=_default_flip, name=None) -> Conversion:
             # operator is the bare Weyl product N N.  Remove feynlag's 1/2.
             # (Normalisation of N N vs N^T C P_L N: TO VERIFY.)
             coeff = 2 * coeff
+        if t.sector == "yukawa":
+            coeff = HEPMATE_SU2_PRODUCT_SIGN * coeff
         # potential: V = sum c O and L = -V ; Yukawa: L = -sum c O.  Same sign.
         lag.add(-coeff * t.expr, sector=t.sector, name=term["coupling"])
         conv.matched.append((term["fields"], t.label, coeff))
