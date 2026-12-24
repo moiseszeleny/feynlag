@@ -160,7 +160,7 @@ symbolic difference **and** random-point numeric checks):
 
 ## Status / roadmap
 
-feynlag 0.5 is a **beta**: the tree-level pipeline above is complete and
+feynlag 0.6 is a **beta**: the tree-level pipeline above is complete and
 tested (746 tests pinning physical results). Both the exported SM UFO and the
 built-in 2→2 engine are **cross-checked against MadGraph**: `e+e-→μ+μ-` and
 the gauge-cancelling `e+e-→W+W-` reproduce the stock `sm` cross sections to MC
@@ -175,8 +175,7 @@ Known limitations (planned, see [`docs/roadmap.md`](https://github.com/moiseszel
 - 2→2 scattering does not yet cover electroweak four-boson processes
   (`WW→WW`, `γγ→WW`, `VV→hh`: `gg→gg` is the only four-boson process);
   coloured cross sections are parton level, with no PDFs;
-- in 1→2 decays the derivative couplings (`VSS`, `VVV`) are not yet
-  squared;
+- in 1→2 decays the triple-vector coupling (`VVV`) is not yet squared;
 - no NLO / UFO 2.0 extensions.
 
 Unsupported cases raise `NotImplementedError` rather than returning a

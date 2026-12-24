@@ -63,6 +63,10 @@ real scalar the canonical `½(∂S)²`, not `(∂S)²`. See `CHANGELOG.md`.
 Majorana masses of real-representation fermions in the operator basis, 3+2
 seesaw mass blocks, and global U(1)s in `term_coverage`. See `CHANGELOG.md`.
 
+**v0.6.0** adds 1→2 decays through a `VSS` vertex (`A→Zh`, `H±→W±h`) and BSM
+particles in the `h→γγ` loop, and fixes the vacuum for scalars without a VEV
+and for VEVs registered late. See `CHANGELOG.md`.
+
 Completed before v0.1.0:
 
 - **Packaging & CI** — PyPI metadata, GitHub Actions test matrix + build/publish

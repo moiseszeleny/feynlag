@@ -220,12 +220,14 @@ factor while $h\to W^+W^-$ does not.
 
 ## 15.7 Scope
 
-Implemented: **SSS, FFS, FFV, VVS** — the three-leg catalog entries reachable
-in a $1\to2$ decay without derivative couplings.
+Implemented: **SSS, FFS, FFV, VVS, VSS**. `VSS` is the derivative coupling of
+a vector to two scalars ($A\to Zh$, $H^\pm\to W^\pm h$, or $V\to SS'$): its
+momentum tags $p(\phi)$ from {func}`~feynlag.operators.to_momentum_space` are
+replaced by the physical momenta before squaring, which gives
+$\Gamma(S\to VS')=|c|^2\lambda^{3/2}(m_S^2,m_V^2,m_{S'}^2)/16\pi m_S^3m_V^2$ for a
+coupling $c\,(p(S)-p(S'))$.
 
-Not implemented: **VSS** and **VVV**, which carry momentum tags $p(\phi)$ from
-{func}`~feynlag.operators.to_momentum_space`; squaring them needs
-derivative-coupling support. They raise rather than being silently skipped.
+Not implemented: **VVV**, which raises rather than being silently skipped.
 Also out of scope for this stage: $1\to3$ decays, loop-induced channels
 ($h\to\gamma\gamma$), and interference between distinct diagrams feeding the
 same final state.

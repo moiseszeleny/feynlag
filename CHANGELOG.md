@@ -6,6 +6,26 @@ All notable changes to feynlag are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-24
+
+Decays with a derivative vertex and charged scalars in `h→γγ`, plus two
+vacuum fixes for models with VEV-less scalars.
+
+### Added
+- 1→2 decays through a `VSS` vertex (`A→Zh`, `H±→W±h`, `V→SS'`), which used
+  to raise `NotImplementedError`. `feynlag.pheno.amplitudes.vss_squared`
+  replaces the momentum tags `p(φ)` by the physical momenta and contracts
+  covariantly; `vss_vector_leg` finds the vector leg from the tags.
+  `DecayCalculator` uses them automatically. `amplitude_squared` and
+  `partial_width` take optional `children=`/`parent=`, required for `VSS`
+  only. Checked against `|c|²λ^{3/2}/(16π m_S³ m_V²)`, an explicit
+  polarization sum, and the 2HDM `A→Zh` and `H±→W±h` widths from an
+  extracted Lagrangian. `VVV` decays still raise.
+- `h→γγ` with BSM particles in the loop: the spin-0 form factor
+  `feynlag.pheno.loop.A_zero`, the general `higgs_diphoton_amplitude(m_h,
+  loops)`, and `higgs_gammagamma_width(..., extra_loops=)`. With no extra
+  loops the result is unchanged.
+
 ### Fixed
 - A scalar with no registered VEV (an inert doublet, a Z2-odd singlet) was
   not set to zero at the vacuum, so it stayed in `tadpoles()`,

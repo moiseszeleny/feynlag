@@ -1,6 +1,6 @@
 """feynlag — tree-level Feynman rules from BSM Lagrangians in pure SymPy."""
 
-__version__ = "0.5.2"
+__version__ = "0.6.0"
 
 from .conventions import METRIC_SIGNATURE, SQRT2, tidy
 from .dirac import (
