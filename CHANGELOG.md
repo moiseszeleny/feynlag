@@ -6,6 +6,11 @@ All notable changes to feynlag are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-24
+
+Decays with a derivative vertex and charged scalars in `h→γγ`, plus two
+vacuum fixes for models with VEV-less scalars.
+
 ### Added
 - 1→2 decays through a `VSS` vertex (`A→Zh`, `H±→W±h`, `V→SS'`), which used
   to raise `NotImplementedError`. `feynlag.pheno.amplitudes.vss_squared`

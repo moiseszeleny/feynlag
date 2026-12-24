@@ -160,7 +160,7 @@ symbolic difference **and** random-point numeric checks):
 
 ## Status / roadmap
 
-feynlag 0.5 is a **beta**: the tree-level pipeline above is complete and
+feynlag 0.6 is a **beta**: the tree-level pipeline above is complete and
 tested (746 tests pinning physical results). Both the exported SM UFO and the
 built-in 2→2 engine are **cross-checked against MadGraph**: `e+e-→μ+μ-` and
 the gauge-cancelling `e+e-→W+W-` reproduce the stock `sm` cross sections to MC
